@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Fail closed on response or persistent-state failure",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/22-response-failure/22-response-failure.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      612
+    ]
+  },
+  "participants": [
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "type": "database",
+      "label": "Alias Redis",
+      "sublabel": "redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 77,
+          "end_line": 139
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 15,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "anonymizer",
+      "type": "security",
+      "label": "Anonymizer",
+      "sublabel": "Presidio crypto",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 99,
+          "end_line": 132
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "HTTP Guard",
+      "sublabel": "fresh PII aliases",
+      "sources": [
+        {
+          "path": "headroom_pii/outbound.py",
+          "line": 12,
+          "end_line": 77
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 87,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "headroom",
+      "to": "pii",
+      "y": 170,
+      "label": "Buffered upstream reply",
+      "variant": "return"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "client",
+      "y": 198,
+      "label": "If upstream error: 502",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "pii",
+      "to": "aliases",
+      "y": 226,
+      "label": "If success: verify map",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "aliases",
+      "to": "pii",
+      "y": 254,
+      "label": "Missing / changed",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "pii",
+      "to": "client",
+      "y": 282,
+      "label": "Alias failure: 503",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 310,
+      "label": "Else decrypt alias",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 338,
+      "label": "Wrong / failed value",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "pii",
+      "to": "client",
+      "y": 366,
+      "label": "Restore failure: 503",
+      "variant": "security"
+    },
+    {
+      "id": "m9",
+      "from": "headroom",
+      "to": "guard",
+      "y": 394,
+      "label": "If state failed: POST",
+      "variant": "security"
+    },
+    {
+      "id": "m10",
+      "from": "guard",
+      "to": "headroom",
+      "y": 422,
+      "label": "Block continuation",
+      "variant": "security"
+    },
+    {
+      "id": "m11",
+      "from": "headroom",
+      "to": "pii",
+      "y": 450,
+      "label": "Failed state context",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "pii",
+      "to": "client",
+      "y": 478,
+      "label": "State failure: 503",
+      "variant": "security"
+    },
+    {
+      "id": "m13",
+      "from": "pii",
+      "to": "aliases",
+      "y": 506,
+      "label": "Cleanup on exit",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "Each conditional response is a separate failure scenario. No successful client response is emitted before full validation/restoration.",
+        "Malformed JSON/SSE, missing DONE, unknown internally loaded aliases and size violations also block the response.",
+        "A native optional-memory/CCR catch cannot silently make progress after a protected backend failure; context and outbound guards enforce this.",
+        "Unknown aliases in an external final response remain unchanged and are never looked up or decrypted."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

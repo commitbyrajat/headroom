@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "39564270-558b-47e9-a9fd-f157e466e4f3",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/08-cache-hit/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/08-cache-hit/08-cache-hit.html",
+  "specification": {
+    "sha256": "603f6dbb9fe57985978667349e15b2b076fb4bd6b27a8dfed63eb9ee5e798ff1",
+    "bytes": 5062
+  },
+  "artifact": {
+    "sha256": "e746b1692ea3cdb102877e4ae73af33e07fcfd57d61fcf37a9e57f6f98eaacf6",
+    "bytes": 756024
+  }
+}

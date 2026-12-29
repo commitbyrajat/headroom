@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "13171726-35dc-44f6-8e26-2d77d67f5049",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/22-response-failure/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/22-response-failure/22-response-failure.html",
+  "specification": {
+    "sha256": "a873f21b3907c2abc309613456bae0ee71c7cfc1b423929136f44b8b5fed09b6",
+    "bytes": 5856
+  },
+  "artifact": {
+    "sha256": "a51ae7d1d0d894fb1739a7c8b4c4fa1a52fde285d2caa7c284d4ffa4b2e70c85",
+    "bytes": 758472
+  }
+}

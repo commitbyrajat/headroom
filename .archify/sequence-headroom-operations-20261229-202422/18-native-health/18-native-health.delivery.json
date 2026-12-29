@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "af90a4ab-5ab5-4743-9e98-95f671a39c36",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/18-native-health/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/18-native-health/18-native-health.html",
+  "specification": {
+    "sha256": "5218972c7906dd6b5246b3b99f022718edb940e2be585f99df2b0c02eaec9747",
+    "bytes": 5038
+  },
+  "artifact": {
+    "sha256": "c0a2cf66986bc638f95e666b6b6f9570bc67df242d04e5289a809a117c9d3e91",
+    "bytes": 756242
+  }
+}

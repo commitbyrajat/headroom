@@ -1,0 +1,296 @@
+[
+  {
+    "slug": "02-chat-json",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/02-chat-json/02-chat-json.finalize-summary.json"
+  },
+  {
+    "slug": "03-sse-stateless",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/03-sse-stateless/03-sse-stateless.finalize-summary.json"
+  },
+  {
+    "slug": "04-sse-stateful",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/04-sse-stateful/04-sse-stateful.finalize-summary.json"
+  },
+  {
+    "slug": "05-application-tools",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/05-application-tools/05-application-tools.finalize-summary.json"
+  },
+  {
+    "slug": "06-cache-policy",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/06-cache-policy/06-cache-policy.finalize-summary.json"
+  },
+  {
+    "slug": "07-cache-miss",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/07-cache-miss/07-cache-miss.finalize-summary.json"
+  },
+  {
+    "slug": "08-cache-hit",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/08-cache-hit/08-cache-hit.finalize-summary.json"
+  },
+  {
+    "slug": "09-memory-auto-context",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/09-memory-auto-context/09-memory-auto-context.finalize-summary.json"
+  },
+  {
+    "slug": "10-memory-save",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/10-memory-save/10-memory-save.finalize-summary.json"
+  },
+  {
+    "slug": "11-memory-search",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/11-memory-search/11-memory-search.finalize-summary.json"
+  },
+  {
+    "slug": "12-memory-list",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/12-memory-list/12-memory-list.finalize-summary.json"
+  },
+  {
+    "slug": "13-memory-update",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/13-memory-update/13-memory-update.finalize-summary.json"
+  },
+  {
+    "slug": "14-memory-delete",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/14-memory-delete/14-memory-delete.finalize-summary.json"
+  },
+  {
+    "slug": "15-ccr-store",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/15-ccr-store/15-ccr-store.finalize-summary.json"
+  },
+  {
+    "slug": "16-ccr-retrieve",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/16-ccr-retrieve/16-ccr-retrieve.finalize-summary.json"
+  },
+  {
+    "slug": "17-state-isolation",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/17-state-isolation/17-state-isolation.finalize-summary.json"
+  },
+  {
+    "slug": "18-native-health",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/18-native-health/18-native-health.finalize-summary.json"
+  },
+  {
+    "slug": "19-pii-readiness",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/19-pii-readiness/19-pii-readiness.finalize-summary.json"
+  },
+  {
+    "slug": "20-prometheus",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/20-prometheus/20-prometheus.finalize-summary.json"
+  },
+  {
+    "slug": "21-request-rejection",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/21-request-rejection/21-request-rejection.finalize-summary.json"
+  },
+  {
+    "slug": "22-response-failure",
+    "exit_code": 0,
+    "status": "pass",
+    "gates": {
+      "validate": "pass",
+      "deliver": "pass",
+      "check": "pass",
+      "browser-check": "pass"
+    },
+    "diagnostics": [],
+    "layoutReviewRecommendation": null,
+    "receipt": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/22-response-failure/22-response-failure.finalize-summary.json"
+  }
+]

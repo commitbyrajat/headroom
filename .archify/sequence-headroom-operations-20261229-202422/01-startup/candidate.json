@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Startup and mandatory installation",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/01-startup/01-startup.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      668
+    ]
+  },
+  "participants": [
+    {
+      "id": "compose",
+      "type": "external",
+      "label": "Compose",
+      "sublabel": "operator / startup",
+      "sources": [
+        {
+          "path": "docker-compose.yml",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "type": "backend",
+      "label": "Model Prep",
+      "sublabel": "local ONNX assets",
+      "sources": [
+        {
+          "path": "headroom_pii/prepare_models.py",
+          "line": 6,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "id": "launcher",
+      "type": "backend",
+      "label": "Launcher",
+      "sublabel": "guarded startup",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 20,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "compose",
+      "to": "models",
+      "y": 170,
+      "label": "Prepare models",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "models",
+      "to": "compose",
+      "y": 198,
+      "label": "Assets ready",
+      "variant": "return"
+    },
+    {
+      "id": "m3",
+      "from": "compose",
+      "to": "launcher",
+      "y": 226,
+      "label": "Start gateway",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "launcher",
+      "to": "headroom",
+      "y": 254,
+      "label": "Build proxy",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "headroom",
+      "to": "pii",
+      "y": 282,
+      "label": "Install extension",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "headroom",
+      "to": "launcher",
+      "y": 310,
+      "label": "App assembled",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "launcher",
+      "to": "pii",
+      "y": 338,
+      "label": "Require middleware",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "launcher",
+      "to": "pii",
+      "y": 366,
+      "label": "Readiness probe",
+      "variant": "security"
+    },
+    {
+      "id": "m9",
+      "from": "pii",
+      "to": "state-db",
+      "y": 394,
+      "label": "Verify state key",
+      "variant": "security"
+    },
+    {
+      "id": "m10",
+      "from": "state-db",
+      "to": "pii",
+      "y": 422,
+      "label": "Encrypted probe OK",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "pii",
+      "to": "launcher",
+      "y": 450,
+      "label": "PII ready",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "launcher",
+      "to": "headroom",
+      "y": 478,
+      "label": "Enter lifespan",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "headroom",
+      "to": "launcher",
+      "y": 506,
+      "label": "Subsystems ready",
+      "variant": "return"
+    },
+    {
+      "id": "m14",
+      "from": "launcher",
+      "to": "headroom",
+      "y": 534,
+      "label": "Install HTTP guard",
+      "variant": "security"
+    },
+    {
+      "id": "m15",
+      "from": "launcher",
+      "to": "compose",
+      "y": 562,
+      "label": "Accept traffic",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "Compose startup; state-key checks and outbound guard run when Memory or CCR is enabled"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "Compose requires model preparation and healthy Redis services before starting the gateway.",
+        "PII readiness also calls Presidio and alias/cache Redis; diagram 19 expands that probe.",
+        "Enabled Memory initializes the protected Redis/ONNX backend. Missing extension, failed probe or initialization error prevents serving."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

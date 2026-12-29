@@ -1,0 +1,144 @@
+name: headroom-pii
+services:
+  gateway:
+    image: headroom-pii-extension:0.1.0
+    build: .
+    ports:
+      - "127.0.0.1:${HEADROOM_PII_PORT:-8788}:8788"
+    environment:
+      LITELLM_BASE_URL: http://litellm:4000
+      PRESIDIO_ANALYZER_URL: http://presidio-analyzer:3000
+      PRESIDIO_ANONYMIZER_URL: http://presidio-anonymizer:3000
+      HEADROOM_PROXY_TOKEN: ${HEADROOM_PROXY_TOKEN:?Set HEADROOM_PROXY_TOKEN in .env}
+      HEADROOM_METRICS_ENABLED: ${HEADROOM_METRICS_ENABLED:-1}
+      PII_SCORE_THRESHOLD: ${PII_SCORE_THRESHOLD:-0.35}
+      PII_LANGUAGE: ${PII_LANGUAGE:-en}
+      PII_REDIS_URL: ${PII_REDIS_URL:-redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0}
+      PII_CACHE_REDIS_URL: ${PII_CACHE_REDIS_URL:-redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/1}
+      PII_RESPONSE_CACHE_ENABLED: ${PII_RESPONSE_CACHE_ENABLED:-1}
+      PII_CACHE_TTL_SECONDS: ${PII_CACHE_TTL_SECONDS:-3600}
+      PII_CACHE_MAX_ENTRIES: ${PII_CACHE_MAX_ENTRIES:-1000}
+      PII_CACHE_KEY: ${PII_CACHE_KEY:-}
+      PII_CACHE_NAMESPACE: ${PII_CACHE_NAMESPACE:-pii}
+      HEADROOM_MEMORY_ENABLED: ${HEADROOM_MEMORY_ENABLED:-0}
+      HEADROOM_CCR_ENABLED: ${HEADROOM_CCR_ENABLED:-0}
+      HEADROOM_MEMORY_MODE: ${HEADROOM_MEMORY_MODE:-auto_tail}
+      HEADROOM_MEMORY_TTL_SECONDS: ${HEADROOM_MEMORY_TTL_SECONDS:-2592000}
+      HEADROOM_MEMORY_MAX_ENTRIES: ${HEADROOM_MEMORY_MAX_ENTRIES:-1000}
+      HEADROOM_MEMORY_TOP_K: ${HEADROOM_MEMORY_TOP_K:-5}
+      HEADROOM_MEMORY_MIN_SIMILARITY: ${HEADROOM_MEMORY_MIN_SIMILARITY:-0.3}
+      HEADROOM_CCR_TTL_SECONDS: ${HEADROOM_CCR_TTL_SECONDS:-1800}
+      HEADROOM_CCR_MAX_ENTRIES: ${HEADROOM_CCR_MAX_ENTRIES:-1000}
+      HEADROOM_CCR_MAX_ROUNDS: ${HEADROOM_CCR_MAX_ROUNDS:-3}
+      PII_STATE_REDIS_URL: ${PII_STATE_REDIS_URL:-redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@state-redis:6379/0}
+      PII_STATE_KEY: ${PII_STATE_KEY:-}
+      PII_STATE_NAMESPACE: ${PII_STATE_NAMESPACE:-pii-state}
+      HF_HOME: /var/cache/headroom/huggingface
+      HEADROOM_KOMPRESS_BACKEND: onnx_cpu
+      HEADROOM_KOMPRESS_WARMUP: "1"
+      HEADROOM_KOMPRESS_ONNX_INTRA_THREADS: ${HEADROOM_KOMPRESS_ONNX_INTRA_THREADS:-2}
+      # Matches the existing local stack's Apple Silicon Docker workaround.
+      OPENSSL_armcap: ${OPENSSL_armcap:-0}
+    networks:
+      - llm
+      - privacy
+      - cache
+    depends_on:
+      redis:
+        condition: service_healthy
+      state-redis:
+        condition: service_healthy
+      model-cache:
+        condition: service_completed_successfully
+    volumes:
+      - models:/var/cache/headroom/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-m", "headroom_pii.healthcheck"]
+      interval: 30s
+      timeout: 35s
+      start_period: 120s
+      retries: 3
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=256m
+      - /home/pii:rw,nosuid,size=256m,uid=10001,gid=10001
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  model-cache:
+    image: headroom-pii-extension:0.1.0
+    build: .
+    entrypoint: [python, -m, headroom_pii.prepare_models]
+    environment:
+      HF_HOME: /var/cache/headroom/huggingface
+      HEADROOM_KOMPRESS_BACKEND: onnx_cpu
+      HEADROOM_KOMPRESS_ONNX_INTRA_THREADS: ${HEADROOM_KOMPRESS_ONNX_INTRA_THREADS:-2}
+      OPENSSL_armcap: ${OPENSSL_armcap:-0}
+      HEADROOM_MEMORY_ENABLED: ${HEADROOM_MEMORY_ENABLED:-0}
+    volumes:
+      - models:/var/cache/headroom/huggingface
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: "no"
+    healthcheck:
+      disable: true
+
+  redis:
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --save '' --maxmemory 512mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [cache]
+    volumes:
+      - redis-data:/data
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  # Durable state must not be evicted by response-cache pressure.
+  state-redis:
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --save '' --maxmemory 512mb --maxmemory-policy noeviction
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [cache]
+    volumes:
+      - state-data:/data
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  cache:
+    internal: true
+  llm:
+    external: true
+    name: ${LITELLM_DOCKER_NETWORK:-litellm-tev-stack_default}
+  privacy:
+    external: true
+    name: ${PRESIDIO_DOCKER_NETWORK:-pii-redactor_default}
+
+volumes:
+  models:
+    name: headroom-pii-models
+  redis-data:
+  state-data:

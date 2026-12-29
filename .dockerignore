@@ -1,0 +1,10 @@
+.git
+.venv
+.uv-cache
+.archify
+__pycache__
+.pytest_cache
+.ruff_cache
+.env
+dist
+build

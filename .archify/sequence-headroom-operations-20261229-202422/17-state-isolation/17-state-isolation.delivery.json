@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4c4de589-6a38-4d96-9327-96e35456846e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/17-state-isolation/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/17-state-isolation/17-state-isolation.html",
+  "specification": {
+    "sha256": "8a85090e3a614f99425cbc031632e8b0e9790e787754df00b6b695a1778f161b",
+    "bytes": 5397
+  },
+  "artifact": {
+    "sha256": "644ae9dbb58f2a185f5e663055f4e503b8096501a1cc877987ed443083f93f11",
+    "bytes": 756387
+  }
+}

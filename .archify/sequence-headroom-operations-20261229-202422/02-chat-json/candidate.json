@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Protected JSON chat request",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/02-chat-json/02-chat-json.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      696
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "Auth Gate",
+      "sublabel": "Headroom token",
+      "sources": [
+        {
+          "path": "upstream/headroom/proxy/server.py",
+          "line": 4431,
+          "end_line": 4570
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "analyzer",
+      "type": "security",
+      "label": "Analyzer",
+      "sublabel": "Presidio API",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 59,
+          "end_line": 97
+        }
+      ]
+    },
+    {
+      "id": "anonymizer",
+      "type": "security",
+      "label": "Anonymizer",
+      "sublabel": "Presidio crypto",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 99,
+          "end_line": 132
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "type": "database",
+      "label": "Alias Redis",
+      "sublabel": "redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 77,
+          "end_line": 139
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 15,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "gate",
+      "y": 170,
+      "label": "POST chat + keys",
+      "variant": "security"
+    },
+    {
+      "id": "m2",
+      "from": "gate",
+      "to": "pii",
+      "y": 198,
+      "label": "Authenticated",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "pii",
+      "to": "analyzer",
+      "y": 226,
+      "label": "POST /analyze",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "analyzer",
+      "to": "pii",
+      "y": 254,
+      "label": "Detected spans",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 282,
+      "label": "POST /anonymize",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 310,
+      "label": "Ciphertext",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "pii",
+      "to": "aliases",
+      "y": 338,
+      "label": "HSET + EXPIRE",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "pii",
+      "to": "headroom",
+      "y": 366,
+      "label": "Alias-only input",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "headroom",
+      "to": "upstream",
+      "y": 394,
+      "label": "Compressed chat",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 422,
+      "label": "Completion + usage",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "headroom",
+      "to": "pii",
+      "y": 450,
+      "label": "Buffered response",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "pii",
+      "to": "aliases",
+      "y": 478,
+      "label": "HGET alias record",
+      "variant": "security"
+    },
+    {
+      "id": "m13",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 506,
+      "label": "POST /deanonymize",
+      "variant": "security"
+    },
+    {
+      "id": "m14",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 534,
+      "label": "Restored value",
+      "variant": "return"
+    },
+    {
+      "id": "m15",
+      "from": "pii",
+      "to": "client",
+      "y": 562,
+      "label": "200 restored JSON",
+      "variant": "return"
+    },
+    {
+      "id": "m16",
+      "from": "pii",
+      "to": "aliases",
+      "y": 590,
+      "label": "DEL request key",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "Detected entities become random per-request aliases before Headroom and LiteLLM.",
+        "Protection and restoration repeat per string/entity; unknown response aliases are not decrypted.",
+        "Current Memory/CCR configuration adds fresh-alias checks before every upstream POST and bypasses the response cache.",
+        "Cleanup clears in-memory source values and keys; the alias TTL is a fallback if cleanup cannot reach Redis."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

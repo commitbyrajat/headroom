@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Presidio round trip and encrypted-state readiness",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/19-pii-readiness/19-pii-readiness.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      668
+    ]
+  },
+  "participants": [
+    {
+      "id": "probe",
+      "type": "external",
+      "label": "Health Probe",
+      "sublabel": "Docker / operator",
+      "sources": [
+        {
+          "path": "headroom_pii/healthcheck.py",
+          "line": 8,
+          "end_line": 23
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 55,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "type": "backend",
+      "label": "Public API",
+      "sublabel": "no token required",
+      "sources": [
+        {
+          "path": "headroom_pii/operations.py",
+          "line": 10,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "type": "database",
+      "label": "Alias Redis",
+      "sublabel": "redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 77,
+          "end_line": 139
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 15,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "analyzer",
+      "type": "security",
+      "label": "Analyzer",
+      "sublabel": "Presidio API",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 59,
+          "end_line": 97
+        }
+      ]
+    },
+    {
+      "id": "anonymizer",
+      "type": "security",
+      "label": "Anonymizer",
+      "sublabel": "Presidio crypto",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 99,
+          "end_line": 132
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "probe",
+      "to": "public",
+      "y": 170,
+      "label": "GET /pii/ready",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "public",
+      "to": "pii",
+      "y": 198,
+      "label": "Run public probe",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "pii",
+      "to": "aliases",
+      "y": 226,
+      "label": "PING stores",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "pii",
+      "to": "state-db",
+      "y": 254,
+      "label": "Key check + probe",
+      "variant": "security"
+    },
+    {
+      "id": "m5",
+      "from": "state-db",
+      "to": "pii",
+      "y": 282,
+      "label": "Verified ciphertext",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "pii",
+      "to": "analyzer",
+      "y": 310,
+      "label": "Analyze sample",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "analyzer",
+      "to": "pii",
+      "y": 338,
+      "label": "Synthetic entity",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 366,
+      "label": "Encrypt sample",
+      "variant": "security"
+    },
+    {
+      "id": "m9",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 394,
+      "label": "Ciphertext",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "pii",
+      "to": "aliases",
+      "y": 422,
+      "label": "Write TTL alias",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "pii",
+      "to": "aliases",
+      "y": 450,
+      "label": "Check alias record",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 478,
+      "label": "Decrypt sample",
+      "variant": "security"
+    },
+    {
+      "id": "m13",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 506,
+      "label": "Expected plaintext",
+      "variant": "return"
+    },
+    {
+      "id": "m14",
+      "from": "pii",
+      "to": "probe",
+      "y": 534,
+      "label": "200 ready / 503",
+      "variant": "return"
+    },
+    {
+      "id": "m15",
+      "from": "pii",
+      "to": "aliases",
+      "y": 562,
+      "label": "Delete probe alias",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The sample is synthetic; no LiteLLM/provider call occurs. Cache Redis is also pinged when configured.",
+        "State checks run only with Memory or CCR enabled and verify the stable deployment encryption key.",
+        "Docker runs /readyz then /pii/ready every 30 seconds within one 32-second budget; both must pass.",
+        "Each probe gets its own request ID and purpose=readiness, explaining periodic Presidio logs."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

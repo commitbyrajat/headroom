@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Native memory_delete removes record and index",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/14-memory-delete/14-memory-delete.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      556
+    ]
+  },
+  "participants": [
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "backend",
+      "label": "Memory Tools",
+      "sublabel": "native tool owner",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 189,
+          "end_line": 259
+        },
+        {
+          "path": "upstream/headroom/proxy/memory_handler.py",
+          "line": 1216,
+          "end_line": 1548
+        }
+      ]
+    },
+    {
+      "id": "mem-store",
+      "type": "security",
+      "label": "Mem Adapter",
+      "sublabel": "encrypted facts",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 18,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "HTTP Guard",
+      "sublabel": "fresh PII aliases",
+      "sources": [
+        {
+          "path": "headroom_pii/outbound.py",
+          "line": 12,
+          "end_line": 77
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 87,
+          "end_line": 101
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "upstream",
+      "to": "memory",
+      "y": 170,
+      "label": "memory_delete call",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "memory",
+      "to": "state-db",
+      "y": 198,
+      "label": "Check owned ID",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "state-db",
+      "to": "memory",
+      "y": 226,
+      "label": "Owned / unexpired",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "memory",
+      "to": "guard",
+      "y": 254,
+      "label": "Protect tool input",
+      "variant": "security"
+    },
+    {
+      "id": "m5",
+      "from": "guard",
+      "to": "memory",
+      "y": 282,
+      "label": "Safe ID",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "memory",
+      "to": "mem-store",
+      "y": 310,
+      "label": "delete_memory",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "mem-store",
+      "to": "state-db",
+      "y": 338,
+      "label": "MULTI: DEL + ZREM",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "state-db",
+      "to": "mem-store",
+      "y": 366,
+      "label": "Deleted count",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "mem-store",
+      "to": "memory",
+      "y": 394,
+      "label": "Deletion result",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "memory",
+      "to": "guard",
+      "y": 422,
+      "label": "Tool result",
+      "variant": "security"
+    },
+    {
+      "id": "m11",
+      "from": "guard",
+      "to": "upstream",
+      "y": 450,
+      "label": "Protected continuation",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "Memory enabled and the model chooses memory_delete for an owned ID"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The model requests a native tool; Headroom owns execution and sends a guarded continuation to LiteLLM.",
+        "All upstream POST bodies are protected, and final user-facing output is restored through the request alias map.",
+        "Memory is partitioned by provider credential; a client-supplied user ID cannot select another owner.",
+        "Deletion is an atomic transaction covering the encrypted payload and owner index entry.",
+        "Another caller cannot delete the row by supplying its ID; ownership is validated first."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

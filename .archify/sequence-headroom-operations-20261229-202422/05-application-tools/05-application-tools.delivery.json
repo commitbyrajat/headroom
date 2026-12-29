@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "64380b59-8b24-48e3-a8b0-924b59b2071a",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/05-application-tools/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/05-application-tools/05-application-tools.html",
+  "specification": {
+    "sha256": "654232a32f557c48e8d0023eb9a9444344994259fd1f2eb02928edcf60bcc954",
+    "bytes": 6020
+  },
+  "artifact": {
+    "sha256": "9c839041c889c58a260a7d14252c526c5d801ee89038bb90adcde18864ff956f",
+    "bytes": 759918
+  }
+}

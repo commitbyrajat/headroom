@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "520bbae9-1906-4027-a557-cd46e75fd2a1",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/13-memory-update/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/13-memory-update/13-memory-update.html",
+  "specification": {
+    "sha256": "07afb9b4e721d379f2cceb2690fe04a1e37479c2ef45423be1cae057b3e59c68",
+    "bytes": 6382
+  },
+  "artifact": {
+    "sha256": "9542854ec93df6d60622a01f9f0827a8ad0939078a77127703e33aa5ccd052ed",
+    "bytes": 759395
+  }
+}

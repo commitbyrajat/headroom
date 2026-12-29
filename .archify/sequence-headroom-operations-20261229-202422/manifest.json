@@ -1,0 +1,229 @@
+{
+  "repository": {
+    "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+    "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+    "link_mode": "local-only"
+  },
+  "diagrams": [
+    {
+      "slug": "01-startup",
+      "title": "Startup and mandatory installation",
+      "group": "Startup",
+      "condition": "Compose startup; state-key checks and outbound guard run when Memory or CCR is enabled",
+      "steps": 15,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/01-startup/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/01-startup/01-startup.html"
+    },
+    {
+      "slug": "02-chat-json",
+      "title": "Protected JSON chat request",
+      "group": "Chat and tools",
+      "condition": "All configurations",
+      "steps": 16,
+      "participants": 8,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/02-chat-json/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/02-chat-json/02-chat-json.html"
+    },
+    {
+      "slug": "03-sse-stateless",
+      "title": "Buffered SSE without stateful features",
+      "group": "Chat and tools",
+      "condition": "stream=true with HEADROOM_MEMORY_ENABLED=0 and HEADROOM_CCR_ENABLED=0; chat authentication omitted for focus",
+      "steps": 10,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/03-sse-stateless/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/03-sse-stateless/03-sse-stateless.html"
+    },
+    {
+      "slug": "04-sse-stateful",
+      "title": "Buffered SSE with internal tools",
+      "group": "Chat and tools",
+      "condition": "stream=true and either Memory or CCR enabled; authentication, tool execution and Presidio details are expanded elsewhere",
+      "steps": 10,
+      "participants": 5,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/04-sse-stateful/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/04-sse-stateful/04-sse-stateful.html"
+    },
+    {
+      "slug": "05-application-tools",
+      "title": "Client-owned application tool round trip",
+      "group": "Chat and tools",
+      "condition": "All configurations",
+      "steps": 16,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/05-application-tools/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/05-application-tools/05-application-tools.html"
+    },
+    {
+      "slug": "06-cache-policy",
+      "title": "Response cache eligibility and bypass",
+      "group": "Redis response cache",
+      "condition": "PII_RESPONSE_CACHE_ENABLED=1 and either state feature enabled",
+      "steps": 8,
+      "participants": 5,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/06-cache-policy/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/06-cache-policy/06-cache-policy.html"
+    },
+    {
+      "slug": "07-cache-miss",
+      "title": "Redis response cache miss and storage",
+      "group": "Redis response cache",
+      "condition": "Both Memory and CCR disabled; response cache enabled; eligible nonstreaming cache miss",
+      "steps": 10,
+      "participants": 5,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/07-cache-miss/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/07-cache-miss/07-cache-miss.html"
+    },
+    {
+      "slug": "08-cache-hit",
+      "title": "Redis cache hit with fresh alias rebinding",
+      "group": "Redis response cache",
+      "condition": "Both Memory and CCR disabled; an eligible response exists in Redis DB 1",
+      "steps": 10,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/08-cache-hit/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/08-cache-hit/08-cache-hit.html"
+    },
+    {
+      "slug": "09-memory-auto-context",
+      "title": "Automatic memory context before generation",
+      "group": "Memory",
+      "condition": "HEADROOM_MEMORY_ENABLED=1 and HEADROOM_MEMORY_MODE=auto_tail",
+      "steps": 13,
+      "participants": 8,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/09-memory-auto-context/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/09-memory-auto-context/09-memory-auto-context.html"
+    },
+    {
+      "slug": "10-memory-save",
+      "title": "Native memory_save and durable encryption",
+      "group": "Memory",
+      "condition": "Memory enabled and the model chooses memory_save",
+      "steps": 13,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/10-memory-save/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/10-memory-save/10-memory-save.html"
+    },
+    {
+      "slug": "11-memory-search",
+      "title": "Native memory_search with local ranking",
+      "group": "Memory",
+      "condition": "Memory enabled; especially useful with HEADROOM_MEMORY_MODE=tool",
+      "steps": 11,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/11-memory-search/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/11-memory-search/11-memory-search.html"
+    },
+    {
+      "slug": "12-memory-list",
+      "title": "Native memory_list without an embedding query",
+      "group": "Memory",
+      "condition": "Memory enabled and the model chooses memory_list",
+      "steps": 9,
+      "participants": 5,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/12-memory-list/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/12-memory-list/12-memory-list.html"
+    },
+    {
+      "slug": "13-memory-update",
+      "title": "Native memory_update preserves original expiry",
+      "group": "Memory",
+      "condition": "Memory enabled; memory_update references an existing ID owned by the current provider credential",
+      "steps": 14,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/13-memory-update/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/13-memory-update/13-memory-update.html"
+    },
+    {
+      "slug": "14-memory-delete",
+      "title": "Native memory_delete removes record and index",
+      "group": "Memory",
+      "condition": "Memory enabled and the model chooses memory_delete for an owned ID",
+      "steps": 11,
+      "participants": 5,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/14-memory-delete/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/14-memory-delete/14-memory-delete.html"
+    },
+    {
+      "slug": "15-ccr-store",
+      "title": "Lossy compression stores a recoverable CCR original",
+      "group": "CCR",
+      "condition": "HEADROOM_CCR_ENABLED=1 and eligible tool output is compressed lossily",
+      "steps": 8,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/15-ccr-store/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/15-ccr-store/15-ccr-store.html"
+    },
+    {
+      "slug": "16-ccr-retrieve",
+      "title": "Internal CCR retrieval and fresh-alias continuation",
+      "group": "CCR",
+      "condition": "CCR enabled and the model requests a valid unexpired marker",
+      "steps": 10,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/16-ccr-retrieve/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/16-ccr-retrieve/16-ccr-retrieve.html"
+    },
+    {
+      "slug": "17-state-isolation",
+      "title": "Cross-request ownership, session scope and expiry",
+      "group": "CCR",
+      "condition": "All configurations",
+      "steps": 10,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/17-state-isolation/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/17-state-isolation/17-state-isolation.html"
+    },
+    {
+      "slug": "18-native-health",
+      "title": "Public liveness, readiness and aggregate health",
+      "group": "Health and metrics",
+      "condition": "All configurations",
+      "steps": 14,
+      "participants": 4,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/18-native-health/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/18-native-health/18-native-health.html"
+    },
+    {
+      "slug": "19-pii-readiness",
+      "title": "Presidio round trip and encrypted-state readiness",
+      "group": "Health and metrics",
+      "condition": "All configurations",
+      "steps": 15,
+      "participants": 7,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/19-pii-readiness/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/19-pii-readiness/19-pii-readiness.html"
+    },
+    {
+      "slug": "20-prometheus",
+      "title": "Public Prometheus scrape and token statistics",
+      "group": "Health and metrics",
+      "condition": "All configurations",
+      "steps": 8,
+      "participants": 5,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/20-prometheus/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/20-prometheus/20-prometheus.html"
+    },
+    {
+      "slug": "21-request-rejection",
+      "title": "Authentication and input rejection before generation",
+      "group": "Failure handling",
+      "condition": "All configurations",
+      "steps": 9,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/21-request-rejection/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/21-request-rejection/21-request-rejection.html"
+    },
+    {
+      "slug": "22-response-failure",
+      "title": "Fail closed on response or persistent-state failure",
+      "group": "Failure handling",
+      "condition": "All configurations",
+      "steps": 13,
+      "participants": 6,
+      "candidate": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/22-response-failure/candidate.json",
+      "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/22-response-failure/22-response-failure.html"
+    }
+  ]
+}

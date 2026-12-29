@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9ed0f134-e1be-4635-b87a-7baf745172fa",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/14-memory-delete/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/14-memory-delete/14-memory-delete.html",
+  "specification": {
+    "sha256": "1bbe27b1855e3eb74ecbdee29393c25ce7eb08333203862cca9cd1f07c25dfd5",
+    "bytes": 5396
+  },
+  "artifact": {
+    "sha256": "d0116d53c43624365cdaa059e93105501bec40d69a8eea127de81052a5a4f47e",
+    "bytes": 755792
+  }
+}

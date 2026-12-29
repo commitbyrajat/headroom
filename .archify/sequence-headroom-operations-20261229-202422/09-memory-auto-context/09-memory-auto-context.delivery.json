@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "78d1b134-21c6-4d79-899e-c92db9559a1e",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/09-memory-auto-context/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/09-memory-auto-context/09-memory-auto-context.html",
+  "specification": {
+    "sha256": "f478e62948723909ba409253199aa152c7156f81c49c3c001ca14c428a26fffc",
+    "bytes": 6667
+  },
+  "artifact": {
+    "sha256": "35dc6718f1e7b596845b5e2af53e9263d7fe6d46be72fbd7a3239e9e34c0568a",
+    "bytes": 760778
+  }
+}

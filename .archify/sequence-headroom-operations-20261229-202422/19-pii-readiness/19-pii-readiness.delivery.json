@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d62c8ca9-41dc-4c48-88fd-a14697ce7123",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/19-pii-readiness/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/19-pii-readiness/19-pii-readiness.html",
+  "specification": {
+    "sha256": "c356e377ace106fc7cbe34ff30440096d5bcf30fbe0ca4f7d6a990b90cd1ea9c",
+    "bytes": 6351
+  },
+  "artifact": {
+    "sha256": "064358cebaeae4bacc553b164f429e4468b1b8a3f64e6822c35777a3055ce3dd",
+    "bytes": 762240
+  }
+}

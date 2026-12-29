@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Public Prometheus scrape and token statistics",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/20-prometheus/20-prometheus.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "metrics",
+      "type": "backend",
+      "label": "Metrics",
+      "sublabel": "process counters",
+      "sources": [
+        {
+          "path": "upstream/headroom/proxy/prometheus_metrics.py",
+          "line": 867,
+          "end_line": 995
+        },
+        {
+          "path": "upstream/headroom/proxy/prometheus_metrics.py",
+          "line": 1509,
+          "end_line": 1529
+        }
+      ]
+    },
+    {
+      "id": "scraper",
+      "type": "external",
+      "label": "Scraper",
+      "sublabel": "Prometheus / curl",
+      "sources": [
+        {
+          "path": "deploy/prometheus.example.yml",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "type": "backend",
+      "label": "Public API",
+      "sublabel": "no token required",
+      "sources": [
+        {
+          "path": "headroom_pii/operations.py",
+          "line": 10,
+          "end_line": 56
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "headroom",
+      "y": 170,
+      "label": "Protected chat flow",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "headroom",
+      "to": "metrics",
+      "y": 198,
+      "label": "Record token usage",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "metrics",
+      "to": "headroom",
+      "y": 226,
+      "label": "Counters updated",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "headroom",
+      "to": "client",
+      "y": 254,
+      "label": "Via PII: completion",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "scraper",
+      "to": "public",
+      "y": 282,
+      "label": "GET /metrics",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "public",
+      "to": "metrics",
+      "y": 310,
+      "label": "Native export",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "metrics",
+      "to": "public",
+      "y": 338,
+      "label": "Prometheus text",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "public",
+      "to": "scraper",
+      "y": 366,
+      "label": "200 text/plain",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "Chat authentication, PII protection and upstream work are expanded in diagram 02; the first arrow is that protected path.",
+        "Public scrapes require no gateway or provider credential. HEADROOM_METRICS_ENABLED=0 returns 404.",
+        "Counters: headroom_tokens_input_total, headroom_tokens_output_total and headroom_tokens_saved_total.",
+        "Counters reset with the process. Output uses provider usage where available and estimates otherwise; no telemetry upload is required.",
+        "Prometheus is an optional external scraper in this example, not a service started by this Compose file."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

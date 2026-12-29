@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Cross-request ownership, session scope and expiry",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/17-state-isolation/17-state-isolation.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      528
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "type": "security",
+      "label": "Scope",
+      "sublabel": "principal / session",
+      "sources": [
+        {
+          "path": "headroom_pii/state.py",
+          "line": 21,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "ccr-store",
+      "type": "security",
+      "label": "CCR Adapter",
+      "sublabel": "owner + session",
+      "sources": [
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 14,
+          "end_line": 120
+        },
+        {
+          "path": "headroom_pii/state.py",
+          "line": 40,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "pii",
+      "y": 170,
+      "label": "Later request + hash",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "state",
+      "y": 198,
+      "label": "Derive principal",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "state",
+      "to": "pii",
+      "y": 226,
+      "label": "Credential HMAC",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "pii",
+      "to": "state",
+      "y": 254,
+      "label": "Derive session",
+      "variant": "security"
+    },
+    {
+      "id": "m5",
+      "from": "state",
+      "to": "ccr-store",
+      "y": 282,
+      "label": "Owner/session scope",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "ccr-store",
+      "to": "state-db",
+      "y": 310,
+      "label": "GET scoped hash",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "state-db",
+      "to": "ccr-store",
+      "y": 338,
+      "label": "Entry or missing",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "ccr-store",
+      "to": "headroom",
+      "y": 366,
+      "label": "Verified / miss result",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "headroom",
+      "to": "pii",
+      "y": 394,
+      "label": "Final completion",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "pii",
+      "to": "client",
+      "y": 422,
+      "label": "Restored response",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "A different credential, different session, or expired TTL yields no original payload for that scope.",
+        "Missing/expired CCR markers become retrieval-miss tool results, not a fabricated HTTP 403.",
+        "Invalid state ciphertext or failed storage marks the request failed and causes HTTP 503; the outbound guard blocks continuation.",
+        "Without a session header, CCR is limited to one HTTP request. Memory uses the credential scope only, across sessions."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

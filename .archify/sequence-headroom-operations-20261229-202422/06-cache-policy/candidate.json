@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Response cache eligibility and bypass",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/06-cache-policy/06-cache-policy.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "Cache Adapter",
+      "sublabel": "protected templates",
+      "sources": [
+        {
+          "path": "headroom_pii/response_cache.py",
+          "line": 112,
+          "end_line": 211
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "pii",
+      "y": 170,
+      "label": "Authenticated chat",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "headroom",
+      "y": 198,
+      "label": "Set request scope",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "headroom",
+      "to": "cache",
+      "y": 226,
+      "label": "Lookup response",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "cache",
+      "to": "headroom",
+      "y": 254,
+      "label": "BYPASS if stateful",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "headroom",
+      "to": "upstream",
+      "y": 282,
+      "label": "Generate answer",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 310,
+      "label": "Completion",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "headroom",
+      "to": "pii",
+      "y": 338,
+      "label": "Final response",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "pii",
+      "to": "client",
+      "y": 366,
+      "label": "Cache: BYPASS",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "PII_RESPONSE_CACHE_ENABLED=1 and either state feature enabled"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "This is the currently configured path: Memory and CCR are both enabled.",
+        "A missing cache scope/partition also bypasses lookup; stream responses are not replayed as JSON.",
+        "Turning response caching off yields DISABLED. Turning both state features off permits the separate HIT/MISS flows.",
+        "Bypass affects response templates in Redis DB 1; PII alias Redis DB 0 is still used."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

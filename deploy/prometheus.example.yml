@@ -1,0 +1,8 @@
+# Join Prometheus to a network shared with the gateway (e.g. headroom-pii_cache).
+# Operational endpoints are public; no gateway or provider token is needed.
+scrape_configs:
+  - job_name: headroom
+    scrape_interval: 15s
+    metrics_path: /metrics
+    static_configs:
+      - targets: [gateway:8788]

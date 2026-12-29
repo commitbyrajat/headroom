@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Buffered SSE with internal tools",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/04-sse-stateful/04-sse-stateful.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      528
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "HTTP Guard",
+      "sublabel": "fresh PII aliases",
+      "sources": [
+        {
+          "path": "headroom_pii/outbound.py",
+          "line": 12,
+          "end_line": 77
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 87,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "pii",
+      "y": 170,
+      "label": "stream: true",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "headroom",
+      "y": 198,
+      "label": "Force buffered JSON",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "headroom",
+      "to": "guard",
+      "y": 226,
+      "label": "Initial POST",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "guard",
+      "to": "upstream",
+      "y": 254,
+      "label": "Protected request",
+      "variant": "security"
+    },
+    {
+      "id": "m5",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 282,
+      "label": "Internal tool call",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "headroom",
+      "to": "guard",
+      "y": 310,
+      "label": "Tool continuation",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "guard",
+      "to": "upstream",
+      "y": 338,
+      "label": "Fresh alias input",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 366,
+      "label": "Final JSON",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "headroom",
+      "to": "pii",
+      "y": 394,
+      "label": "Completed tool loop",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "pii",
+      "to": "client",
+      "y": 422,
+      "label": "Restored SSE + DONE",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "stream=true and either Memory or CCR enabled; authentication, tool execution and Presidio details are expanded elsewhere"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The gateway forces the inner request to stream=false so native memory/CCR tools can execute internally.",
+        "The internal-tool branch runs only if the model requests one. Otherwise the initial JSON result completes the turn.",
+        "The final JSON is restored and converted to OpenAI-compatible buffered SSE; usage is included when requested.",
+        "Unresolved internal tool calls fail closed rather than being handed to the client."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

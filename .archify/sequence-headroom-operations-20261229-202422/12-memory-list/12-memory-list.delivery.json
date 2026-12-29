@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c9af47bb-0b0d-48e7-88f7-30ea7e90e19f",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/12-memory-list/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/12-memory-list/12-memory-list.html",
+  "specification": {
+    "sha256": "ee9ab46be448cb4286dda48422861d3a57af86f2fa04d49019cb94910ce50112",
+    "bytes": 5070
+  },
+  "artifact": {
+    "sha256": "eb2054b30797638b10fa909f19f8219c9e1d98d8f44469834da1f1e8e6fe7cec",
+    "bytes": 754464
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Native memory_save and durable encryption",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/10-memory-save/10-memory-save.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      612
+    ]
+  },
+  "participants": [
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "backend",
+      "label": "Memory Tools",
+      "sublabel": "native tool owner",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 189,
+          "end_line": 259
+        },
+        {
+          "path": "upstream/headroom/proxy/memory_handler.py",
+          "line": 1216,
+          "end_line": 1548
+        }
+      ]
+    },
+    {
+      "id": "mem-store",
+      "type": "security",
+      "label": "Mem Adapter",
+      "sublabel": "encrypted facts",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 18,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "embedder",
+      "type": "backend",
+      "label": "Local ONNX",
+      "sublabel": "semantic vectors",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 79,
+          "end_line": 133
+        },
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 224,
+          "end_line": 235
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "HTTP Guard",
+      "sublabel": "fresh PII aliases",
+      "sources": [
+        {
+          "path": "headroom_pii/outbound.py",
+          "line": 12,
+          "end_line": 77
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 87,
+          "end_line": 101
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "upstream",
+      "to": "memory",
+      "y": 170,
+      "label": "memory_save call",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "memory",
+      "to": "guard",
+      "y": 198,
+      "label": "Protect tool input",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "guard",
+      "to": "memory",
+      "y": 226,
+      "label": "Safe arguments",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "memory",
+      "to": "mem-store",
+      "y": 254,
+      "label": "save_memory",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "mem-store",
+      "to": "embedder",
+      "y": 282,
+      "label": "Embed redacted text",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "embedder",
+      "to": "mem-store",
+      "y": 310,
+      "label": "Local vector",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "mem-store",
+      "to": "state-db",
+      "y": 338,
+      "label": "Encrypted row + TTL",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "state-db",
+      "to": "mem-store",
+      "y": 366,
+      "label": "Atomic write OK",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "mem-store",
+      "to": "memory",
+      "y": 394,
+      "label": "Owned memory ID",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "memory",
+      "to": "mem-store",
+      "y": 422,
+      "label": "Find similar facts",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "mem-store",
+      "to": "memory",
+      "y": 450,
+      "label": "Optional merge hint",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "memory",
+      "to": "guard",
+      "y": 478,
+      "label": "Tool result + history",
+      "variant": "security"
+    },
+    {
+      "id": "m13",
+      "from": "guard",
+      "to": "upstream",
+      "y": 506,
+      "label": "Protected continuation",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "Memory enabled and the model chooses memory_save"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The model requests a native tool; Headroom owns execution and sends a guarded continuation to LiteLLM.",
+        "All upstream POST bodies are protected, and final user-facing output is restored through the request alias map.",
+        "Memory is partitioned by provider credential; a client-supplied user ID cannot select another owner.",
+        "The encrypted bundle contains source values and embeddings; it does not persist dead request aliases.",
+        "Default retention: 30 days; cap: 1000 records per credential. Similar facts yield hints rather than automatic merging."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

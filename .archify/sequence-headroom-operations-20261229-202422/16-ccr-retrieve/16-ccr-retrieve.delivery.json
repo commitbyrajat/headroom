@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "742d05e9-2c92-45bc-8256-bc2a248878ae",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/16-ccr-retrieve/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/16-ccr-retrieve/16-ccr-retrieve.html",
+  "specification": {
+    "sha256": "e5691f5ef077790539f22e31edb9236c9d8c985eb78caf0dc4febedae5533b1a",
+    "bytes": 5691
+  },
+  "artifact": {
+    "sha256": "6d9a639e1a1442de11d17b99a7364503dfa0f6fda185b10e9fdff2cbca5f44ed",
+    "bytes": 756487
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Public liveness, readiness and aggregate health",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/18-native-health/18-native-health.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      640
+    ]
+  },
+  "participants": [
+    {
+      "id": "probe",
+      "type": "external",
+      "label": "Health Probe",
+      "sublabel": "Docker / operator",
+      "sources": [
+        {
+          "path": "headroom_pii/healthcheck.py",
+          "line": 8,
+          "end_line": 23
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 55,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "type": "backend",
+      "label": "Public API",
+      "sublabel": "no token required",
+      "sources": [
+        {
+          "path": "headroom_pii/operations.py",
+          "line": 10,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "type": "backend",
+      "label": "Native Health",
+      "sublabel": "Headroom handlers",
+      "sources": [
+        {
+          "path": "upstream/headroom/proxy/server.py",
+          "line": 4573,
+          "end_line": 4605
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "probe",
+      "to": "public",
+      "y": 170,
+      "label": "GET /livez",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "public",
+      "to": "health",
+      "y": 198,
+      "label": "Native liveness",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "health",
+      "to": "public",
+      "y": 226,
+      "label": "200 / 503 + alive",
+      "variant": "return"
+    },
+    {
+      "id": "m4",
+      "from": "public",
+      "to": "probe",
+      "y": 254,
+      "label": "Public response",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "probe",
+      "to": "public",
+      "y": 282,
+      "label": "GET /readyz",
+      "variant": "default"
+    },
+    {
+      "id": "m6",
+      "from": "public",
+      "to": "health",
+      "y": 310,
+      "label": "Native readiness",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "health",
+      "to": "upstream",
+      "y": 338,
+      "label": "Cached HEAD probe",
+      "variant": "default"
+    },
+    {
+      "id": "m8",
+      "from": "upstream",
+      "to": "health",
+      "y": 366,
+      "label": "Reachability",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "health",
+      "to": "public",
+      "y": 394,
+      "label": "200 / 503 + ready",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "public",
+      "to": "probe",
+      "y": 422,
+      "label": "Public response",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "probe",
+      "to": "public",
+      "y": 450,
+      "label": "GET /health",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "public",
+      "to": "health",
+      "y": 478,
+      "label": "Aggregate health",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "health",
+      "to": "public",
+      "y": 506,
+      "label": "Aggregate JSON",
+      "variant": "return"
+    },
+    {
+      "id": "m14",
+      "from": "public",
+      "to": "probe",
+      "y": 534,
+      "label": "Public response",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "These are three separate GET operations, not additional inference calls.",
+        "No token is required. Liveness evaluates event-loop/process health; readiness reports enabled component checks.",
+        "The native upstream probe is cached for 30 seconds and makes no model generation request.",
+        "/health returns HTTP 200 even when a component is degraded; inspect its ready/checks fields or use /readyz."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+# Example only; adjust image registry, namespaces, labels and service DNS names.
+# Create Secret headroom-pii-auth with keys gateway-token, alias-redis-url and
+# cache-redis-url separately. Provision an authenticated Redis service externally.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: headroom-pii
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: headroom-pii
+  template:
+    metadata:
+      labels:
+        app: headroom-pii
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: gateway
+          image: YOUR_REGISTRY/headroom-pii-extension:0.1.0
+          ports:
+            - name: http
+              containerPort: 8788
+          env:
+            - name: HF_HOME
+              value: /var/cache/headroom/huggingface
+            - name: HEADROOM_KOMPRESS_BACKEND
+              value: onnx_cpu
+            - name: LITELLM_BASE_URL
+              value: http://litellm:4000
+            - name: PRESIDIO_ANALYZER_URL
+              value: http://presidio-analyzer:3000
+            - name: PRESIDIO_ANONYMIZER_URL
+              value: http://presidio-anonymizer:3000
+            - name: HEADROOM_PROXY_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: headroom-pii-auth
+                  key: gateway-token
+            - name: PII_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: headroom-pii-auth
+                  key: alias-redis-url
+            - name: PII_CACHE_REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: headroom-pii-auth
+                  key: cache-redis-url
+          startupProbe:
+            exec:
+              command: [python, -m, headroom_pii.healthcheck]
+            periodSeconds: 10
+            timeoutSeconds: 35
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: [python, -m, headroom_pii.healthcheck]
+            periodSeconds: 30
+            timeoutSeconds: 35
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: temp
+              mountPath: /tmp
+            - name: home
+              mountPath: /home/pii
+            - name: models
+              mountPath: /var/cache/headroom/huggingface
+      initContainers:
+        - name: prepare-models
+          image: YOUR_REGISTRY/headroom-pii-extension:0.1.0
+          command: [python, -m, headroom_pii.prepare_models]
+          env:
+            - name: HF_HOME
+              value: /var/cache/headroom/huggingface
+            - name: HEADROOM_KOMPRESS_BACKEND
+              value: onnx_cpu
+          volumeMounts:
+            - name: models
+              mountPath: /var/cache/headroom/huggingface
+      volumes:
+        - name: temp
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: home
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: models
+          emptyDir:
+            sizeLimit: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: headroom-pii
+spec:
+  selector:
+    app: headroom-pii
+  ports:
+    - port: 8788
+      targetPort: http
+---
+# Same-namespace example. This policy alone cannot prevent direct provider
+# access: the client workload must also have an effective egress policy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: headroom-pii
+spec:
+  podSelector:
+    matchLabels:
+      app: headroom-pii
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: agentscope
+      ports:
+        - port: 8788
+  egress:
+    # Required by the init container to download public HuggingFace model assets.
+    # For tighter runtime egress, pre-seed a model PVC and remove this rule/init.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app: litellm
+      ports:
+        - port: 4000
+    - to:
+        - podSelector:
+            matchLabels:
+              app: presidio-analyzer
+        - podSelector:
+            matchLabels:
+              app: presidio-anonymizer
+      ports:
+        - port: 3000
+    - to:
+        - podSelector:
+            matchLabels:
+              app: redis
+      ports:
+        - port: 6379
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentscope-protected-gateway-only
+spec:
+  podSelector:
+    matchLabels:
+      app: agentscope
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app: headroom-pii
+      ports:
+        - port: 8788

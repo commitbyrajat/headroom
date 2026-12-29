@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Redis response cache miss and storage",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/07-cache-miss/07-cache-miss.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      528
+    ]
+  },
+  "participants": [
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "type": "backend",
+      "label": "Cache Adapter",
+      "sublabel": "protected templates",
+      "sources": [
+        {
+          "path": "headroom_pii/response_cache.py",
+          "line": 112,
+          "end_line": 211
+        }
+      ]
+    },
+    {
+      "id": "cache-db",
+      "type": "database",
+      "label": "Cache Redis",
+      "sublabel": "redis / DB 1",
+      "sources": [
+        {
+          "path": "headroom_pii/response_cache.py",
+          "line": 80,
+          "end_line": 211
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 17,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "pii",
+      "to": "headroom",
+      "y": 170,
+      "label": "Fresh request aliases",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "headroom",
+      "to": "cache",
+      "y": 198,
+      "label": "Get scoped key",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "cache",
+      "to": "cache-db",
+      "y": 226,
+      "label": "GET HMAC key",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "cache-db",
+      "to": "cache",
+      "y": 254,
+      "label": "No entry",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "cache",
+      "to": "headroom",
+      "y": 282,
+      "label": "MISS",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "headroom",
+      "to": "upstream",
+      "y": 310,
+      "label": "Generate response",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 338,
+      "label": "Alias response",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "headroom",
+      "to": "cache",
+      "y": 366,
+      "label": "Cache safe reply",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "cache",
+      "to": "cache-db",
+      "y": 394,
+      "label": "Template + TTL + LRU",
+      "variant": "security"
+    },
+    {
+      "id": "m10",
+      "from": "headroom",
+      "to": "pii",
+      "y": 422,
+      "label": "Restore response",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "Both Memory and CCR disabled; response cache enabled; eligible nonstreaming cache miss"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The key binds canonical input, entity HMACs, caller partition, model, destination and PII policy.",
+        "Only cacheable complete responses are stored; active tool calls and streaming replies are not replayed.",
+        "Payloads contain alias templates, not restored PII or request encryption keys.",
+        "PII protection and alias Redis DB 0 run before this lookup."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

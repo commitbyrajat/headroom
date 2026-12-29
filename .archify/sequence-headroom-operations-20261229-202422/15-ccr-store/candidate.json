@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Lossy compression stores a recoverable CCR original",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/15-ccr-store/15-ccr-store.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      480
+    ]
+  },
+  "participants": [
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "ccr-store",
+      "type": "security",
+      "label": "CCR Adapter",
+      "sublabel": "owner + session",
+      "sources": [
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 14,
+          "end_line": 120
+        },
+        {
+          "path": "headroom_pii/state.py",
+          "line": 40,
+          "end_line": 55
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "HTTP Guard",
+      "sublabel": "fresh PII aliases",
+      "sources": [
+        {
+          "path": "headroom_pii/outbound.py",
+          "line": 12,
+          "end_line": 77
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 87,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "pii",
+      "to": "headroom",
+      "y": 170,
+      "label": "Protected tool history",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "headroom",
+      "to": "ccr-store",
+      "y": 198,
+      "label": "Store original + hash",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "ccr-store",
+      "to": "state-db",
+      "y": 226,
+      "label": "Encrypted entry + TTL",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "state-db",
+      "to": "ccr-store",
+      "y": 254,
+      "label": "Atomic store OK",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "ccr-store",
+      "to": "headroom",
+      "y": 282,
+      "label": "Original available",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "headroom",
+      "to": "guard",
+      "y": 310,
+      "label": "Summary + CCR marker",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "guard",
+      "to": "upstream",
+      "y": 338,
+      "label": "Protected context",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 366,
+      "label": "Answer or retrieve",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "HEADROOM_CCR_ENABLED=1 and eligible tool output is compressed lossily"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "Only eligible lossy compression needs a recovery marker; small or lossless inputs may create none.",
+        "The stored source bundle is encrypted with owner/purpose checks and scoped by credential plus session.",
+        "Default TTL is 1800 seconds and capacity is 1000 entries per owner/session.",
+        "The native headroom_retrieve definition is supplied when appropriate."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

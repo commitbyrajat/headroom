@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Buffered SSE without stateful features",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/03-sse-stateless/03-sse-stateless.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      528
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "anonymizer",
+      "type": "security",
+      "label": "Anonymizer",
+      "sublabel": "Presidio crypto",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 99,
+          "end_line": 132
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "type": "database",
+      "label": "Alias Redis",
+      "sublabel": "redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 77,
+          "end_line": 139
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 15,
+          "end_line": 24
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "pii",
+      "y": 170,
+      "label": "stream: true",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "headroom",
+      "y": 198,
+      "label": "Protected chat",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "headroom",
+      "to": "upstream",
+      "y": 226,
+      "label": "Streaming request",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 254,
+      "label": "SSE fragments",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "headroom",
+      "to": "pii",
+      "y": 282,
+      "label": "Full SSE body",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "pii",
+      "to": "aliases",
+      "y": 310,
+      "label": "Check own aliases",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 338,
+      "label": "Decrypt entities",
+      "variant": "security"
+    },
+    {
+      "id": "m8",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 366,
+      "label": "Restored values",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "pii",
+      "to": "client",
+      "y": 394,
+      "label": "Validated SSE + DONE",
+      "variant": "return"
+    },
+    {
+      "id": "m10",
+      "from": "pii",
+      "to": "aliases",
+      "y": 422,
+      "label": "Delete alias map",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "stream=true with HEADROOM_MEMORY_ENABLED=0 and HEADROOM_CCR_ENABLED=0; chat authentication omitted for focus"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The middleware buffers the full response and joins split text or tool-argument aliases before restoration.",
+        "Missing DONE, invalid frames, bad JSON arguments or exceeded limits block output before any success response.",
+        "The client receives buffered SSE, not live token delivery."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

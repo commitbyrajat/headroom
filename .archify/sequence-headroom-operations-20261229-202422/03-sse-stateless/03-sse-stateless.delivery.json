@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ac2fd93d-d436-4284-9fa0-8d7a5209c832",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/03-sse-stateless/candidate.json",
+  "output": "/Users/rajatnigam/workspace/python_classes/headroom/.archify/sequence-headroom-operations-20261229-202422/03-sse-stateless/03-sse-stateless.html",
+  "specification": {
+    "sha256": "99704f6faaf97683298086e851a35993cbe425fe1cd582cf09468ab6317b1793",
+    "bytes": 5181
+  },
+  "artifact": {
+    "sha256": "c484e5c7af8722955096184635cc56317a816da00742194923f9115cb7f52c92",
+    "bytes": 756444
+  }
+}

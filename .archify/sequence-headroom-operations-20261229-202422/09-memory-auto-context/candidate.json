@@ -1,0 +1,294 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Automatic memory context before generation",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/09-memory-auto-context/09-memory-auto-context.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      612
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "backend",
+      "label": "Memory Tools",
+      "sublabel": "native tool owner",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 189,
+          "end_line": 259
+        },
+        {
+          "path": "upstream/headroom/proxy/memory_handler.py",
+          "line": 1216,
+          "end_line": 1548
+        }
+      ]
+    },
+    {
+      "id": "mem-store",
+      "type": "security",
+      "label": "Mem Adapter",
+      "sublabel": "encrypted facts",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 18,
+          "end_line": 186
+        }
+      ]
+    },
+    {
+      "id": "state-db",
+      "type": "database",
+      "label": "State Redis",
+      "sublabel": "state-redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/memory.py",
+          "line": 68,
+          "end_line": 173
+        },
+        {
+          "path": "headroom_pii/ccr.py",
+          "line": 17,
+          "end_line": 79
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 110,
+          "end_line": 128
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "HTTP Guard",
+      "sublabel": "fresh PII aliases",
+      "sources": [
+        {
+          "path": "headroom_pii/outbound.py",
+          "line": 12,
+          "end_line": 77
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 87,
+          "end_line": 101
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "pii",
+      "y": 170,
+      "label": "New chat turn",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "headroom",
+      "y": 198,
+      "label": "Bind caller scope",
+      "variant": "security"
+    },
+    {
+      "id": "m3",
+      "from": "headroom",
+      "to": "memory",
+      "y": 226,
+      "label": "Find relevant facts",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "memory",
+      "to": "mem-store",
+      "y": 254,
+      "label": "Semantic search",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "mem-store",
+      "to": "state-db",
+      "y": 282,
+      "label": "SCAN + MGET owner",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "state-db",
+      "to": "mem-store",
+      "y": 310,
+      "label": "Encrypted facts",
+      "variant": "return"
+    },
+    {
+      "id": "m7",
+      "from": "mem-store",
+      "to": "memory",
+      "y": 338,
+      "label": "Decrypt + rank",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "memory",
+      "to": "headroom",
+      "y": 366,
+      "label": "Relevant context",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "headroom",
+      "to": "guard",
+      "y": 394,
+      "label": "User-tail context",
+      "variant": "security"
+    },
+    {
+      "id": "m10",
+      "from": "guard",
+      "to": "upstream",
+      "y": 422,
+      "label": "Fresh aliases",
+      "variant": "security"
+    },
+    {
+      "id": "m11",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 450,
+      "label": "Answer",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "headroom",
+      "to": "pii",
+      "y": 478,
+      "label": "Final completion",
+      "variant": "return"
+    },
+    {
+      "id": "m13",
+      "from": "pii",
+      "to": "client",
+      "y": 506,
+      "label": "Restored answer",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "HEADROOM_MEMORY_ENABLED=1 and HEADROOM_MEMORY_MODE=auto_tail"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "Search uses local ONNX embeddings and bounded cosine scoring; no embedding provider receives memory.",
+        "Memory is scoped by the provider Bearer credential across sessions; sharing that credential shares memory.",
+        "Source values remain inside encrypted storage/trusted process; the outbound guard protects loaded context anew.",
+        "tool mode skips automatic context injection; no stored rows produces an empty context."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

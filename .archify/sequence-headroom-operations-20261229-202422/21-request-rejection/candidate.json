@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Authentication and input rejection before generation",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/21-request-rejection/21-request-rejection.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      500
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "type": "backend",
+      "label": "Public API",
+      "sublabel": "no token required",
+      "sources": [
+        {
+          "path": "headroom_pii/operations.py",
+          "line": 10,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "Auth Gate",
+      "sublabel": "Headroom token",
+      "sources": [
+        {
+          "path": "upstream/headroom/proxy/server.py",
+          "line": 4431,
+          "end_line": 4570
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "analyzer",
+      "type": "security",
+      "label": "Analyzer",
+      "sublabel": "Presidio API",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 59,
+          "end_line": 97
+        }
+      ]
+    },
+    {
+      "id": "aliases",
+      "type": "database",
+      "label": "Alias Redis",
+      "sublabel": "redis / DB 0",
+      "sources": [
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 77,
+          "end_line": 139
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 15,
+          "end_line": 24
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "public",
+      "y": 170,
+      "label": "POST chat",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "public",
+      "to": "gate",
+      "y": 198,
+      "label": "Delegate data plane",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "gate",
+      "to": "client",
+      "y": 226,
+      "label": "If unauth: 401",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "gate",
+      "to": "pii",
+      "y": 254,
+      "label": "If authenticated",
+      "variant": "security"
+    },
+    {
+      "id": "m5",
+      "from": "pii",
+      "to": "client",
+      "y": 282,
+      "label": "Invalid input: 4xx",
+      "variant": "security"
+    },
+    {
+      "id": "m6",
+      "from": "pii",
+      "to": "analyzer",
+      "y": 310,
+      "label": "If valid: analyze",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "analyzer",
+      "to": "pii",
+      "y": 338,
+      "label": "API failure",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "pii",
+      "to": "client",
+      "y": 366,
+      "label": "Protection: 503",
+      "variant": "security"
+    },
+    {
+      "id": "m9",
+      "from": "pii",
+      "to": "aliases",
+      "y": 394,
+      "label": "Cleanup request map",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "401, 4xx and dependency failure are alternative terminal branches, not sequential responses from one curl.",
+        "Unsupported routes return 404, invalid chat data 400, oversized input 413, wrong content type/encoding 415.",
+        "Detection/encryption/alias-store failures stop processing before LiteLLM. A content-protection failure never bypasses the middleware.",
+        "No prompt text, credentials or encryption keys are written in the Presidio audit records."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}

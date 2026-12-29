@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Client-owned application tool round trip",
+    "output": ".archify/sequence-headroom-operations-20261229-202422/05-application-tools/05-application-tools.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://example.invalid/headroom-pii-source-snapshot.git",
+      "revision": "ce6c4cfd8b16da713468ff05da3582430f1e1494",
+      "link_mode": "local-only"
+    },
+    "column_fit": "spread",
+    "viewBox": [
+      1080,
+      696
+    ]
+  },
+  "participants": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client",
+      "sublabel": "curl / AgentScope",
+      "sources": [
+        {
+          "path": "scripts/live_integration.py",
+          "line": 185,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "pii",
+      "type": "security",
+      "label": "PII Guard",
+      "sublabel": "protect / restore",
+      "sources": [
+        {
+          "path": "headroom_pii/middleware.py",
+          "line": 26,
+          "end_line": 315
+        },
+        {
+          "path": "headroom_pii/token_store.py",
+          "line": 53,
+          "end_line": 139
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "type": "backend",
+      "label": "Headroom",
+      "sublabel": "compress / forward",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 30,
+          "end_line": 70
+        },
+        {
+          "path": "upstream/headroom/proxy/handlers/openai.py",
+          "line": 3970,
+          "end_line": 3988
+        }
+      ]
+    },
+    {
+      "id": "upstream",
+      "type": "external",
+      "label": "LiteLLM",
+      "sublabel": "configured upstream",
+      "sources": [
+        {
+          "path": "headroom_pii/launcher.py",
+          "line": 27,
+          "end_line": 42
+        },
+        {
+          "path": "docker-compose.yml",
+          "line": 9,
+          "end_line": 12
+        }
+      ]
+    },
+    {
+      "id": "anonymizer",
+      "type": "security",
+      "label": "Anonymizer",
+      "sublabel": "Presidio crypto",
+      "sources": [
+        {
+          "path": "headroom_pii/presidio_client.py",
+          "line": 99,
+          "end_line": 132
+        }
+      ]
+    },
+    {
+      "id": "app-tool",
+      "type": "external",
+      "label": "App Tool",
+      "sublabel": "client-owned action",
+      "sources": [
+        {
+          "path": "headroom_pii/payloads.py",
+          "line": 70,
+          "end_line": 85
+        },
+        {
+          "path": "headroom_pii/payloads.py",
+          "line": 205,
+          "end_line": 229
+        }
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "client",
+      "to": "pii",
+      "y": 170,
+      "label": "Chat + tool schema",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "pii",
+      "to": "headroom",
+      "y": 198,
+      "label": "Protected schema",
+      "variant": "default"
+    },
+    {
+      "id": "m3",
+      "from": "headroom",
+      "to": "upstream",
+      "y": 226,
+      "label": "Alias-only request",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 254,
+      "label": "App tool call",
+      "variant": "return"
+    },
+    {
+      "id": "m5",
+      "from": "headroom",
+      "to": "pii",
+      "y": 282,
+      "label": "JSON arguments",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "pii",
+      "to": "anonymizer",
+      "y": 310,
+      "label": "Decrypt own aliases",
+      "variant": "security"
+    },
+    {
+      "id": "m7",
+      "from": "anonymizer",
+      "to": "pii",
+      "y": 338,
+      "label": "Original arguments",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "pii",
+      "to": "client",
+      "y": 366,
+      "label": "Restored tool call",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "client",
+      "to": "app-tool",
+      "y": 394,
+      "label": "Execute action",
+      "variant": "default"
+    },
+    {
+      "id": "m10",
+      "from": "app-tool",
+      "to": "client",
+      "y": 422,
+      "label": "Tool result",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "client",
+      "to": "pii",
+      "y": 450,
+      "label": "Next chat + result",
+      "variant": "default"
+    },
+    {
+      "id": "m12",
+      "from": "pii",
+      "to": "headroom",
+      "y": 478,
+      "label": "Fresh protected data",
+      "variant": "default"
+    },
+    {
+      "id": "m13",
+      "from": "headroom",
+      "to": "upstream",
+      "y": 506,
+      "label": "Continue conversation",
+      "variant": "default"
+    },
+    {
+      "id": "m14",
+      "from": "upstream",
+      "to": "headroom",
+      "y": 534,
+      "label": "Final completion",
+      "variant": "return"
+    },
+    {
+      "id": "m15",
+      "from": "headroom",
+      "to": "pii",
+      "y": 562,
+      "label": "Final response",
+      "variant": "return"
+    },
+    {
+      "id": "m16",
+      "from": "pii",
+      "to": "client",
+      "y": 590,
+      "label": "Restored answer",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "When this runs",
+      "items": [
+        "All configurations"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Behavior and boundaries",
+      "items": [
+        "The gateway does not execute application tools. The client submits their results in the next authenticated request.",
+        "Tool JSON is parsed, protected and restored while preserving escaping; native memory/CCR tool names are reserved when enabled."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Source evidence",
+      "items": [
+        "Local source snapshot ce6c4cfd8b16. Click participants for pinned file/line evidence.",
+        "Headroom 0.44.0 plus the local PII extension; paths describe implemented behavior, not a timed trace."
+      ]
+    }
+  ]
+}
